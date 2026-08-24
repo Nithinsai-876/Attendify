@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Attendance History | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+
+</div>
+
+
+<div class="trust-badge">
+📊 Attendance History
+</div>
+
+
+</header>
+
+
+
+
+
+<section class="dashboard-page">
+
+
+<div class="dashboard-title">
+
+
+<h1>
+Attendance History
+</h1>
+
+
+<p>
+View previous attendance records.
+</p>
+
+
+</div>
+
+<div class="attendance-summary">
+
+
+<div class="summary-box">
+
+<h3>
+Total Students
+</h3>
+
+<p id="totalStudents">
+0
+</p>
+
+</div>
+
+
+
+<div class="summary-box">
+
+<h3>
+Present
+</h3>
+
+<p id="totalPresent">
+0
+</p>
+
+</div>
+
+
+
+<div class="summary-box">
+
+<h3>
+Absent
+</h3>
+
+<p id="totalAbsent">
+0
+</p>
+
+</div>
+
+
+
+<div class="summary-box">
+
+<h3>
+Attendance %
+</h3>
+
+<p id="attendancePercentage">
+0%
+</p>
+
+</div>
+
+
+</div>
+
+<div class="create-card history-card">
+
+<div id="historyList" class="attendance-history-list">
+
+</div>
+
+
+</div>
+
+
+
+</section>
+
+
+
+</main>
+
+
+
+
+
+<script>
+
+
+let params = new URLSearchParams(window.location.search);
+
+
+let classroomId = params.get("classroom");
+
+let subjectId = params.get("subjectId");
+
+console.log("Classroom ID:", classroomId);
+console.log("Subject ID:", subjectId);
+
+
+db.collection("classrooms")
+.doc(classroomId)
+.collection("attendance")
+.where("subjectId","==",subjectId)
+.get()
+
+
+
+.then((snapshot)=>{
+
+    console.log("Total attendance documents:", snapshot.size);
+
+let historyList =
+document.getElementById("historyList");
+
+
+historyList.innerHTML = "";
+
+
+let attendanceDocs = [];
+
+snapshot.forEach((doc) => {
+
+    console.log("Attendance data:", doc.data());
+
+    let data = doc.data();
+
+    if(!data.records){
+        return;
+    }
+
+    attendanceDocs.push({
+        id: doc.id,
+        data: data
+    });
+
+});
+attendanceDocs.sort((a, b) => {
+
+    // Sort by date first
+    let dateA = new Date(a.data.date);
+    let dateB = new Date(b.data.date);
+
+    if (dateA - dateB !== 0) {
+        return dateA - dateB;
+    }
+
+    // If same date, sort by period
+    let periodA = a.data.period || "";
+    let periodB = b.data.period || "";
+
+    let numberA =
+        parseInt(periodA.replace(/\D/g, "")) || 0;
+
+    let numberB =
+        parseInt(periodB.replace(/\D/g, "")) || 0;
+
+    return numberA - numberB;
+
+});
+let totalStudents = 0;
+let totalPresent = 0;
+let totalAbsent = 0;
+
+attendanceDocs.forEach((item) => {
+
+    let docId = item.id;
+    let data = item.data;
+
+    let present = 0;
+    let absent = 0;
+
+    data.records.forEach((student) => {
+
+        if(student.status === "Present"){
+            present++;
+        }
+        else{
+            absent++;
+        }
+
+    });
+
+
+    // Summary totals
+    totalStudents = data.records.length;
+    totalPresent += present;
+    totalAbsent += absent;
+
+
+    // History display
+    historyList.innerHTML += `
+
+    <div class="history-item">
+
+        <div class="history-date">
+            📅 ${data.date}
+        </div>
+
+        <div class="history-period">
+
+            <span>
+                ${data.period || "No Period"}
+            </span>
+
+            <span class="history-present">
+                Present: ${present}
+            </span>
+
+            <span class="history-absent">
+                Absent: ${absent}
+            </span>
+
+        </div>
+
+        <button
+            class="edit-btn"
+            onclick="editAttendance('${docId}')">
+
+            Edit ✏️
+
+        </button>
+
+    </div>
+
+    `;
+
+});
+
+
+// Overall subject attendance
+let overallPercentage = 0;
+
+if(totalStudents > 0 && attendanceDocs.length > 0){
+
+    let totalClasses =
+        attendanceDocs.length * totalStudents;
+
+    overallPercentage =
+        ((totalPresent / totalClasses) * 100).toFixed(1);
+
+}
+
+
+document.getElementById("totalStudents").innerHTML =
+    totalStudents;
+
+document.getElementById("totalPresent").innerHTML =
+    totalPresent;
+
+document.getElementById("totalAbsent").innerHTML =
+    totalAbsent;
+
+document.getElementById("attendancePercentage").innerHTML =
+    overallPercentage + "%";
+
+})
+
+
+.catch((error)=>{
+
+
+console.log("Firebase Error:", error);
+
+
+});
+
+
+function editAttendance(id){
+
+
+window.location.href =
+"take-attendance.html?classroom="
++ classroomId
++ "&subjectId="
++ subjectId
++ "&editId="
++ id;
+
+
+}
+</script>
+
+
+</body>
+
+</html>

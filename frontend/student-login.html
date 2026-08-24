@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Login | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+
+<div class="brand">
+
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+
+</div>
+
+
+<div class="trust-badge">
+
+👨‍🎓 Student Portal
+
+</div>
+
+
+</header>
+
+
+
+
+
+<section class="login-page">
+
+
+<div class="login-box">
+
+
+
+<div class="login-top">
+
+
+<div class="big-login-icon">
+🎓
+</div>
+
+
+<h1>
+Student Login
+</h1>
+
+
+<p>
+Check your attendance anytime.
+</p>
+
+
+</div>
+
+
+
+
+
+<form>
+
+
+<label>
+Roll Number
+</label>
+
+
+<input 
+type="text"
+id="rollNo"
+placeholder="Enter Roll Number">
+
+
+
+
+
+<label>
+Student ID
+</label>
+
+
+<input 
+type="text"
+id="studentId"
+placeholder="Enter Student ID">
+
+
+
+
+
+<button 
+class="primary-btn"
+type="button"
+onclick="studentLogin()">
+
+Login →
+
+</button>
+
+
+
+</form>
+
+
+
+</div>
+
+
+</section>
+
+
+
+</main>
+
+
+
+
+
+<script>
+
+
+function studentLogin(){
+
+
+let rollNo =
+document.getElementById("rollNo").value;
+
+
+let studentId =
+document.getElementById("studentId").value;
+
+
+
+let studentClasses = [];
+
+
+
+db.collectionGroup("students")
+
+.get()
+
+
+.then((snapshot)=>{
+
+
+snapshot.forEach((doc)=>{
+
+
+let student = doc.data();
+
+
+
+if(
+
+student.rollNo.trim().toLowerCase() == rollNo.trim().toLowerCase() &&
+
+student.studentId.trim().toLowerCase() == studentId.trim().toLowerCase()
+
+){
+
+
+studentClasses.push({
+
+
+classroomId:
+doc.ref.parent.parent.id,
+
+
+studentDocId:
+doc.id,
+
+
+studentName:
+student.name
+
+
+});
+
+
+}
+
+
+});
+
+
+
+if(studentClasses.length == 0){
+
+
+alert("Your data is not added by any teacher.");
+
+return;
+
+
+}
+
+
+
+
+localStorage.setItem(
+
+"studentData",
+
+JSON.stringify(studentClasses)
+
+);
+
+
+
+localStorage.setItem(
+
+"studentRollNo",
+
+rollNo
+
+);
+
+
+
+alert("Login Successful");
+
+
+window.location.href =
+"student-dashboard.html";
+
+
+
+})
+
+
+.catch((error)=>{
+
+
+console.log(error);
+
+alert(error.message);
+
+
+});
+
+
+}
+
+</script>
+</body>
+
+</html>

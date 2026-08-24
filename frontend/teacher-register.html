@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Teacher Registration | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+</head>
+
+
+<body>
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+</div>
+
+</div>
+
+
+<div class="trust-badge">
+👨‍🏫 Teacher Registration
+</div>
+
+
+</header>
+
+
+
+
+<section class="dashboard-page">
+
+
+<div class="auth-container">
+
+
+<div class="auth-card">
+
+
+<div class="auth-icon">
+👨‍🏫
+</div>
+
+
+<h1>
+Create Teacher Account
+</h1>
+
+
+<p>
+Join Attendify and manage your classrooms easily.
+</p>
+
+
+
+<input 
+type="text"
+id="teacherName"
+placeholder="Full Name">
+
+
+<input 
+type="email"
+id="teacherEmail"
+placeholder="Email Address">
+
+
+<input 
+type="password"
+id="teacherPassword"
+placeholder="Password">
+
+
+
+<button 
+class="auth-btn"
+onclick="registerTeacher()">
+
+Create Account
+
+</button>
+
+
+<p id="message"></p>
+
+
+<p class="auth-footer">
+
+Already have an account?
+
+<a href="teacher-login.html">
+Login
+</a>
+
+</p>
+
+
+</div>
+
+
+</div>
+
+
+</section>
+
+
+</main>
+
+
+
+<script>
+
+
+function registerTeacher(){
+
+
+let name =
+document.getElementById("teacherName").value;
+
+
+let email =
+document.getElementById("teacherEmail").value;
+
+
+let password =
+document.getElementById("teacherPassword").value;
+
+
+
+if(name=="" || email=="" || password==""){
+
+alert("Fill all details");
+
+return;
+
+}
+
+
+
+firebase.auth()
+.createUserWithEmailAndPassword(email,password)
+
+
+.then((userCredential)=>{
+
+
+let user =
+userCredential.user;
+
+
+
+return db.collection("teachers")
+.doc(user.uid)
+.set({
+
+name:name,
+
+email:email,
+
+createdAt:new Date()
+
+});
+
+
+})
+
+
+.then(()=>{
+
+
+alert("Teacher Registration Successful");
+
+
+window.location.href =
+"teacher-login.html";
+
+
+})
+
+
+.catch((error)=>{
+
+
+document.getElementById("message").innerHTML =
+error.message;
+
+
+});
+
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>

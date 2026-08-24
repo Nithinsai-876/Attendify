@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Classroom | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+</div>
+
+</div>
+
+
+<div class="trust-badge">
+🏫 Classroom
+</div>
+
+
+</header>
+
+
+
+
+<section class="dashboard-page">
+
+
+<div class="dashboard-title">
+
+
+<h1 id="classTitle">
+Loading...
+</h1>
+
+
+<p>
+Manage subjects, students and attendance.
+</p>
+
+
+</div>
+
+
+
+
+
+<div class="action-grid">
+
+
+<a href="#" class="action-card" id="createSubjectLink">
+
+
+<div class="action-icon">
++
+</div>
+
+
+<div>
+
+<h3>
+Create Subject
+</h3>
+
+<p>
+Add subjects for this classroom.
+</p>
+
+
+</div>
+
+
+</a>
+
+
+
+<a href="add-students.html" class="action-card" id="addStudentLink">
+
+
+<div class="action-icon">
++
+</div>
+
+
+<div>
+
+<h3>
+Add Students
+</h3>
+
+
+<p>
+Add student details.
+</p>
+
+
+</div>
+
+
+</a>
+
+
+</div>
+
+
+
+
+
+<div class="section-title">
+
+<h2>
+Subjects
+</h2>
+
+
+</div>
+
+
+<div class="class-grid" id="subjectList">
+
+
+<div class="empty-class">
+
+
+<div class="empty-icon">
++
+</div>
+
+
+<h3>
+No subjects yet
+</h3>
+
+
+<p>
+Create subjects to start attendance.
+</p>
+
+
+</div>
+
+
+</div>
+
+
+</section>
+
+
+</main>
+
+
+
+<script>
+
+
+let urlParams = new URLSearchParams(window.location.search);
+
+let classroomId = urlParams.get("id");
+
+console.log("CLASSROOM PAGE ID:", classroomId);
+
+document.getElementById("addStudentLink").href =
+"add-students.html?id=" + classroomId;
+
+
+
+document.getElementById("createSubjectLink").href =
+"create-subject.html?id=" + classroomId;
+
+
+db.collection("classrooms")
+
+.doc(classroomId)
+
+.get()
+
+.then((doc)=>{
+
+
+let data = doc.data();
+
+
+document.getElementById("classTitle").innerHTML =
+data.className;
+
+
+});
+
+
+db.collection("classrooms")
+.doc(classroomId)
+.collection("subjects")
+.get()
+
+.then((snapshot)=>{
+
+
+let subjectList =
+document.getElementById("subjectList");
+
+
+subjectList.innerHTML="";
+
+
+snapshot.forEach((doc)=>{
+
+
+let subject = doc.data();
+
+
+subjectList.innerHTML += `
+
+<div class="class-card subject-item">
+
+
+<div class="subject-info" onclick="openSubject('${doc.id}')">
+
+
+<div class="class-icon">
+📚
+</div>
+
+
+<div>
+
+<h3>
+${subject.subjectName}
+</h3>
+
+
+<p>
+${subject.subjectCode}
+</p>
+
+
+</div>
+
+
+</div>
+
+
+
+<div class="card-actions">
+
+
+<button onclick="event.stopPropagation(); editSubject('${doc.id}')">
+
+✏️
+
+</button>
+
+
+<button onclick="event.stopPropagation(); deleteSubject('${doc.id}')">
+
+🗑
+
+</button>
+
+
+</div>
+
+
+</div>
+
+`;
+
+});
+
+
+});
+
+function openSubject(subjectId){
+
+window.location.href =
+"subject.html?id=" + subjectId + "&classroom=" + classroomId;
+
+}
+
+function editSubject(id){
+
+window.location.href =
+"edit-subject.html?id=" 
++ id 
++ "&classroom=" 
++ classroomId;
+
+}
+
+
+
+function deleteSubject(id){
+
+
+let confirmDelete =
+confirm("Delete this subject?");
+
+
+if(!confirmDelete){
+return;
+}
+
+
+db.collection("classrooms")
+.doc(classroomId)
+.collection("subjects")
+.doc(id)
+.delete()
+
+.then(()=>{
+
+alert("Subject Deleted");
+
+location.reload();
+
+});
+
+
+}
+</script>
+
+
+</body>
+
+</html>

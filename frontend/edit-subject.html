@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Edit Subject | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<section class="create-page">
+
+
+<div class="create-card edit-form">
+
+
+<div class="create-header">
+
+
+<div class="big-login-icon">
+📖
+</div>
+
+
+<h1>
+Edit Subject
+</h1>
+
+
+<p>
+Update subject details.
+</p>
+
+
+</div>
+
+
+
+
+<div class="form-group">
+
+
+<label>
+Subject Name
+</label>
+
+
+<input 
+id="subjectName"
+placeholder="Example: Data Structures">
+
+
+</div>
+
+
+
+<div class="form-group">
+
+
+<label>
+Subject Code
+</label>
+
+
+<input 
+id="subjectCode"
+placeholder="Example: DSA101">
+
+
+</div>
+
+
+
+
+<button 
+class="primary-btn"
+onclick="updateSubject()">
+
+Update Subject →
+
+</button>
+
+
+
+</div>
+
+
+</section>
+
+
+</main>
+
+
+
+<script>
+
+
+let params =
+new URLSearchParams(window.location.search);
+
+
+
+let classroomId =
+params.get("classroom");
+
+
+let subjectId =
+params.get("id");
+
+
+
+
+// Load subject data
+
+db.collection("classrooms")
+
+.doc(classroomId)
+
+.collection("subjects")
+
+.doc(subjectId)
+
+.get()
+
+
+.then((doc)=>{
+
+
+let data = doc.data();
+
+
+document.getElementById("subjectName").value =
+data.subjectName;
+
+
+document.getElementById("subjectCode").value =
+data.subjectCode;
+
+
+});
+
+
+
+
+// Update subject
+
+function updateSubject(){
+
+
+db.collection("classrooms")
+
+.doc(classroomId)
+
+.collection("subjects")
+
+.doc(subjectId)
+
+.update({
+
+subjectName:
+document.getElementById("subjectName").value,
+
+
+subjectCode:
+document.getElementById("subjectCode").value
+
+
+})
+
+
+.then(()=>{
+
+
+alert("Subject Updated Successfully");
+
+
+window.location.href =
+"classroom.html?id=" + classroomId;
+
+
+});
+
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>

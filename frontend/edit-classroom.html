@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Edit Classroom | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<section class="create-page">
+
+
+<div class="create-card edit-form">
+
+
+<div class="create-header">
+
+<div class="big-login-icon">
+🏫
+</div>
+
+<h1>
+Edit Classroom
+</h1>
+
+<p>
+Update your classroom details.
+</p>
+
+</div>
+
+
+
+<div class="form-group">
+
+<label>
+Classroom Name
+</label>
+
+<input 
+id="className"
+placeholder="Example: E1 - Section A">
+
+</div>
+
+
+
+<div class="form-group">
+
+<label>
+Department
+</label>
+
+<input 
+id="department"
+placeholder="Example: Computer Science">
+
+</div>
+
+
+
+<div class="form-group">
+
+<label>
+Year
+</label>
+
+<input 
+id="year"
+placeholder="Example: 1st Year">
+
+</div>
+
+
+
+<div class="form-group">
+
+<label>
+Section
+</label>
+
+<input 
+id="section"
+placeholder="Example: A">
+
+</div>
+
+
+
+<button 
+class="primary-btn"
+onclick="updateClassroom()">
+
+Update Classroom →
+
+</button>
+
+
+</div>
+
+</section>
+
+
+</main>
+
+
+<script>
+
+
+let params = new URLSearchParams(window.location.search);
+
+let classroomId = params.get("id");
+
+
+// Load existing data
+
+db.collection("classrooms")
+.doc(classroomId)
+.get()
+
+.then((doc)=>{
+
+
+let data = doc.data();
+
+
+document.getElementById("className").value =
+data.className;
+
+
+document.getElementById("department").value =
+data.department;
+
+
+document.getElementById("year").value =
+data.year;
+
+
+document.getElementById("section").value =
+data.section;
+
+
+});
+
+
+
+
+// Update
+
+function updateClassroom(){
+
+
+db.collection("classrooms")
+.doc(classroomId)
+.update({
+
+className:
+document.getElementById("className").value,
+
+
+department:
+document.getElementById("department").value,
+
+
+year:
+document.getElementById("year").value,
+
+
+section:
+document.getElementById("section").value
+
+
+})
+
+
+.then(()=>{
+
+
+alert("Classroom Updated Successfully");
+
+
+window.location.href =
+"teacher-dashboard.html";
+
+
+});
+
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>

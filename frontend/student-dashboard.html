@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Dashboard | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+</div>
+
+
+
+<div class="trust-badge">
+
+👨‍🎓 Student Dashboard
+
+</div>
+
+
+</header>
+
+
+
+
+
+<section class="dashboard-page">
+
+
+
+<div class="dashboard-title">
+
+
+<h1>
+Welcome Student 👋
+</h1>
+
+
+<p>
+Track your attendance and performance.
+</p>
+
+
+</div>
+
+
+
+
+
+<div class="create-card student-profile-card">
+
+
+<h2 id="studentName">
+Student Name
+</h2>
+
+
+<p id="studentInfo">
+Roll No:
+</p>
+
+
+
+</div>
+
+
+
+<div class="section-title">
+
+<h2>
+My Subjects
+</h2>
+
+</div>
+
+
+
+
+<div class="class-grid" id="subjectList">
+
+
+</div>
+
+
+
+</section>
+
+
+
+</main>
+<script>
+
+
+let studentClasses =
+JSON.parse(localStorage.getItem("studentData"));
+
+
+let studentRollNo =
+localStorage.getItem("studentRollNo");
+
+
+if(!studentClasses){
+
+alert("Student login required");
+
+window.location.href =
+"student-login.html";
+
+}
+
+
+
+
+let firstStudent =
+studentClasses[0];
+
+
+db.collection("classrooms")
+.doc(firstStudent.classroomId)
+.collection("students")
+.doc(firstStudent.studentDocId)
+.get()
+
+.then(async(doc)=>{
+
+
+let student = doc.data();
+
+
+document.getElementById("studentName").innerHTML =
+student.name;
+
+
+
+let classroomDoc =
+await db.collection("classrooms")
+.doc(firstStudent.classroomId)
+.get();
+
+
+
+let classroom =
+classroomDoc.data();
+
+
+
+document.getElementById("studentInfo").innerHTML =
+
+"Roll No: "+student.rollNo+
+
+"<br> Student ID: "+student.studentId+
+
+"<br> Class: "+classroom.className+
+
+"<br> Section: "+classroom.section;
+
+
+
+});
+let subjectList =
+document.getElementById("subjectList");
+
+
+subjectList.innerHTML="";
+
+
+studentClasses.forEach(async(studentClass)=>{
+
+
+let classroomId =
+studentClass.classroomId;
+
+
+
+let classroomDoc =
+await db.collection("classrooms")
+.doc(classroomId)
+.get();
+
+
+
+let classroom =
+classroomDoc.data();
+
+
+
+let subjectSnapshot =
+await db.collection("classrooms")
+.doc(classroomId)
+.collection("subjects")
+.get();
+
+
+
+subjectSnapshot.forEach(async(subjectDoc)=>{
+
+
+let subject =
+subjectDoc.data();
+
+
+
+let subjectId =
+subjectDoc.id;
+
+
+
+let attendanceSnapshot =
+await db.collection("classrooms")
+.doc(classroomId)
+.collection("attendance")
+.where("subjectId","==",subjectId)
+.get();
+
+
+
+let total=0;
+
+let present=0;
+
+
+
+attendanceSnapshot.forEach(attendanceDoc=>{
+
+
+let attendance =
+attendanceDoc.data();
+
+
+
+attendance.records.forEach(record=>{
+
+
+if(
+record.rollNo.trim().toLowerCase()
+==
+studentRollNo.trim().toLowerCase()
+){
+
+
+total++;
+
+
+if(record.status=="Present"){
+
+present++;
+
+}
+
+
+}
+
+
+});
+
+
+});
+
+
+
+let percentage=0;
+
+
+if(total>0){
+
+percentage =
+((present/total)*100).toFixed(1);
+
+}
+
+
+
+subjectList.innerHTML += `
+
+
+<a href="student-attendance.html?subjectId=${subjectId}&classroomId=${classroomId}" 
+class="create-card student-subject-card">
+
+
+<h3>
+${subject.subjectName}
+</h3>
+
+
+<p>
+Class: ${classroom.className}</p>
+
+
+<p>
+Attendance: ${percentage}%
+</p>
+
+
+</a>
+
+
+`;
+
+
+});
+
+
+});
+
+
+</script>
+
+</body>
+
+</html>

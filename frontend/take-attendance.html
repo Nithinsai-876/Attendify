@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Take Attendance | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+</div>
+
+
+<div class="trust-badge">
+✅ Attendance
+</div>
+
+
+</header>
+
+
+
+
+
+<section class="dashboard-page">
+
+
+<div class="dashboard-title">
+
+
+<h1 id="subjectName">
+Take Attendance
+</h1>
+
+
+<p>
+Mark student attendance for today.
+</p>
+
+<div class="attendance-options">
+
+<label>
+Select Date
+</label>
+
+<input 
+type="date"
+id="attendanceDate">
+
+
+<label>
+Select Period
+</label>
+
+<select id="period">
+
+<option value="P1">P1</option>
+<option value="P2">P2</option>
+<option value="P3">P3</option>
+<option value="P4">P4</option>
+<option value="P5">P5</option>
+<option value="P6">P6</option>
+
+</select>
+
+</div>
+
+</div>
+
+
+
+<div class="class-grid">
+
+
+<div class="create-card">
+
+
+<h2>
+Student Attendance
+</h2>
+
+
+<table class="attendance-table">
+
+
+<thead>
+
+<tr>
+
+<th>
+Roll No
+</th>
+
+<th>
+Name
+</th>
+
+<th>
+Status
+</th>
+
+</tr>
+
+</thead>
+
+
+
+<tbody id="attendanceList">
+
+
+</tbody>
+
+
+</table>
+
+
+<button 
+class="primary-btn"
+onclick="saveAttendance()">
+
+Save Attendance →
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+</section>
+
+
+
+</main>
+
+
+<script>
+
+let params = new URLSearchParams(window.location.search);
+
+let classroomId = params.get("classroom");
+let subjectId = params.get("subjectId");
+let editId = params.get("editId");
+
+console.log("Classroom ID:", classroomId);
+console.log("Subject ID:", subjectId);
+console.log("Edit ID:", editId);
+
+
+// LOAD STUDENTS
+
+db.collection("classrooms")
+.doc(classroomId)
+.collection("students")
+.get()
+
+.then((snapshot)=>{
+
+    let list =
+        document.getElementById("attendanceList");
+
+    list.innerHTML = "";
+
+    let students = [];
+
+
+snapshot.forEach((doc)=>{
+
+    students.push({
+
+        id: doc.id,
+
+        ...doc.data()
+
+    });
+
+});
+
+
+
+students.sort((a,b)=>{
+
+    return a.rollNo.localeCompare(b.rollNo);
+
+});
+
+
+
+students.forEach((student)=>{
+
+
+    list.innerHTML += `
+
+    <tr>
+
+        <td>
+            ${student.rollNo}
+        </td>
+
+        <td>
+            ${student.name}
+        </td>
+
+        <td>
+
+            <select>
+
+                <option value="Present">
+                    Present
+                </option>
+
+                <option value="Absent">
+                    Absent
+                </option>
+
+            </select>
+
+        </td>
+
+    </tr>
+
+    `;
+
+
+});
+
+
+    // LOAD EDIT DATA AFTER STUDENTS ARE LOADED
+
+    if(editId){
+
+        db.collection("classrooms")
+        .doc(classroomId)
+        .collection("attendance")
+        .doc(editId)
+        .get()
+
+        .then((doc)=>{
+
+            if(!doc.exists){
+
+                console.log("Attendance record not found");
+
+                return;
+
+            }
+
+            let data = doc.data();
+
+
+            data.records.forEach((student)=>{
+
+                let rows =
+                    document.querySelectorAll("#attendanceList tr");
+
+
+                rows.forEach((row)=>{
+
+                    let cells =
+                        row.querySelectorAll("td");
+
+
+                    if(cells[0].innerText == student.rollNo){
+
+                        let select =
+                            cells[2].querySelector("select");
+
+
+                        select.value =
+                            student.status;
+
+                    }
+
+                });
+
+            });
+
+
+            document.getElementById("period").value =
+                data.period;
+
+
+            document.getElementById("attendanceDate").value =
+                data.date;
+
+
+        })
+
+        .catch((error)=>{
+
+            console.log("Edit attendance error:", error);
+
+        });
+
+    }
+
+})
+
+.catch((error)=>{
+
+    console.log("Student loading error:", error);
+
+});
+
+
+// SAVE ATTENDANCE
+
+function saveAttendance(){
+
+    let today =
+document.getElementById("attendanceDate").value;
+
+
+if(today==""){
+
+alert("Please select attendance date");
+
+return;
+
+}
+
+    let rows =
+        document.querySelectorAll("#attendanceList tr");
+
+
+    let attendance = [];
+
+
+    rows.forEach((row)=>{
+
+        let data =
+            row.querySelectorAll("td");
+
+
+        attendance.push({
+
+            rollNo: data[0].innerText,
+
+            name: data[1].innerText,
+
+            status:
+                data[2].querySelector("select").value
+
+        });
+
+    });
+
+
+    
+
+    let period =
+        document.getElementById("period").value;
+
+
+
+    // EDIT EXISTING ATTENDANCE
+
+    if(editId){
+
+        db.collection("classrooms")
+        .doc(classroomId)
+        .collection("attendance")
+        .doc(editId)
+
+        .update({
+
+            date: today,
+
+            period: period,
+
+            subjectId: subjectId,
+
+            records: attendance
+
+        })
+
+        .then(()=>{
+
+            alert("Attendance Updated Successfully");
+
+        })
+
+        .catch((error)=>{
+
+            alert(error.message);
+
+        });
+
+    }
+
+
+    // NEW ATTENDANCE
+
+    else{
+
+        db.collection("classrooms")
+        .doc(classroomId)
+        .collection("attendance")
+
+        .where("date","==",today)
+        .where("period","==",period)
+        .where("subjectId","==",subjectId)
+
+        .get()
+
+        .then((snapshot)=>{
+
+            if(!snapshot.empty){
+
+                let docId =
+                    snapshot.docs[0].id;
+
+
+                return db.collection("classrooms")
+                .doc(classroomId)
+                .collection("attendance")
+                .doc(docId)
+
+                .update({
+
+                    records: attendance
+
+                });
+
+            }
+
+            else{
+
+                return db.collection("classrooms")
+                .doc(classroomId)
+                .collection("attendance")
+
+                .add({
+
+                    date: today,
+
+                    period: period,
+
+                    subjectId: subjectId,
+
+                    records: attendance
+
+                });
+
+            }
+
+        })
+
+        .then(()=>{
+
+            alert("Attendance Saved Successfully");
+
+        })
+
+        .catch((error)=>{
+
+            alert(error.message);
+
+        });
+
+    }
+
+}
+
+</script>
+</body>
+
+</html>

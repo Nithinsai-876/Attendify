@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Add Students | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+</div>
+
+
+<div class="trust-badge">
+👤 Add Students
+</div>
+
+
+</header>
+
+
+
+
+
+<section class="create-page">
+
+
+<div class="create-card">
+
+
+<div class="create-header">
+
+
+<div class="big-login-icon">
+👨‍🎓
+</div>
+
+
+<h1>
+Add Students
+</h1>
+
+
+<p>
+Add students once and use them for all subjects.
+</p>
+
+
+</div>
+
+
+
+
+
+<div class="student-table-container">
+
+
+<table>
+
+
+<thead>
+
+<tr>
+
+<th>
+Roll Number
+</th>
+
+<th>
+College ID
+</th>
+
+<th>
+Student Name
+</th>
+
+</tr>
+
+</thead>
+
+
+
+<tbody id="studentRows">
+
+</tbody>
+
+</table>
+
+
+<button 
+type="button"
+class="secondary-btn"
+onclick="addRow()">
+
++ Add Row
+
+</button>
+
+
+
+<button 
+type="button"
+class="primary-btn"
+onclick="saveStudents()">
+
+Save All Students →
+
+</button>
+
+
+</div>
+
+</div>
+
+
+</section>
+
+
+
+</main>
+
+<script>
+
+let urlParams = new URLSearchParams(window.location.search);
+
+let classroomId = urlParams.get("id");
+
+function addRow(){
+
+    let table = document.getElementById("studentRows");
+
+
+    let row = `
+
+    <tr>
+
+    <td>
+    <input type="text" placeholder="Roll Number">
+    </td>
+
+
+    <td>
+    <input type="text" placeholder="College ID">
+    </td>
+
+
+    <td>
+    <input type="text" placeholder="Student Name">
+    </td>
+
+
+    </tr>
+
+    `;
+
+
+    table.innerHTML += row;
+
+}
+
+
+
+window.onload = function(){
+
+    addRow();
+    addRow();
+    addRow();
+
+}
+
+function saveStudents(){
+
+
+    let rows = document.querySelectorAll("#studentRows tr");
+
+
+    let students = [];
+
+
+    rows.forEach((row)=>{
+
+
+        let inputs = row.querySelectorAll("input");
+
+
+        let rollNo = inputs[0].value;
+
+        let studentId = inputs[1].value;
+
+        studentId = studentId.trim().toUpperCase();
+        let name = inputs[2].value;
+
+
+
+        if(name.trim()!=""){
+
+            students.push({
+
+    rollNo: rollNo.trim().toUpperCase(),
+
+    studentId: studentId.trim().toUpperCase(),
+
+    name: name.trim()
+
+});
+        }
+
+
+    });
+
+
+
+    if(students.length == 0){
+
+        alert("Add students first");
+
+        return;
+
+    }
+
+
+
+    let batch = db.batch();
+
+
+
+
+
+    students.forEach((student)=>{
+
+
+let studentRef = db
+.collection("classrooms")
+.doc(classroomId)
+.collection("students")
+.doc(student.studentId);
+
+
+
+batch.set(studentRef,student);
+
+
+
+});
+
+
+    batch.commit()
+
+    .then(()=>{
+
+
+        alert("Students added successfully");
+
+
+        window.location.href =
+        "classroom.html?id=" + classroomId;
+
+
+    })
+
+    .catch((error)=>{
+
+
+        alert(error.message);
+
+
+    });
+
+
+
+}
+
+
+</script>
+
+</body>
+
+</html>

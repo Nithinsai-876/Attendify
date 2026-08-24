@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>View Students | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+
+</div>
+
+
+<div class="trust-badge">
+👨‍🎓 Students
+</div>
+
+
+</header>
+
+
+
+
+
+<section class="dashboard-page">
+
+
+<div class="dashboard-title">
+
+
+<h1>
+Students List
+</h1>
+
+
+<p>
+View all students in this classroom.
+</p>
+
+
+</div>
+
+
+
+
+<div class="create-card history-card">
+
+
+<table class="attendance-table">
+
+
+<thead>
+
+<tr>
+
+<th>
+Roll No
+</th>
+
+
+<th>
+Student Name
+</th>
+
+
+<th>
+Attendance %
+</th>
+
+<th>
+Actions
+</th>
+
+</tr>
+
+</thead>
+
+
+
+<tbody id="studentList">
+
+
+</tbody>
+
+
+</table>
+
+
+
+</div>
+
+
+
+</section>
+
+
+
+</main>
+
+<script>
+
+
+let params = new URLSearchParams(window.location.search);
+
+let classroomId = params.get("classroom");
+let subjectId = params.get("subjectId");
+
+console.log("Classroom ID:", classroomId);
+console.log("Subject ID:", subjectId);
+
+
+db.collection("classrooms")
+
+.doc(classroomId)
+
+.collection("students")
+
+.get()
+
+
+.then((snapshot)=>{
+
+
+let studentList =
+document.getElementById("studentList");
+
+
+studentList.innerHTML="";
+
+let students = [];
+
+
+snapshot.forEach((doc)=>{
+
+    students.push({
+
+        id: doc.id,
+
+        ...doc.data()
+
+    });
+
+});
+
+students.sort((a,b)=>{
+
+    return a.rollNo.localeCompare(b.rollNo);
+
+});
+
+
+students.forEach(async (student)=>{
+
+let total = 0;
+
+let present = 0;
+
+
+
+let attendanceSnapshot =
+await db.collection("classrooms")
+.doc(classroomId)
+.collection("attendance")
+.where("subjectId", "==", subjectId)
+.get();
+
+
+
+attendanceSnapshot.forEach((attendanceDoc)=>{
+
+
+let record = attendanceDoc.data();
+
+
+
+if (!record.records) return;
+
+record.records.forEach((item)=>{
+
+
+if(item.rollNo == student.rollNo){
+
+
+total++;
+
+
+if(item.status == "Present"){
+
+present++;
+
+}
+
+
+}
+
+
+});
+
+
+});
+
+
+
+let percentage = 0;
+
+
+if(total > 0){
+
+percentage =
+((present / total) * 100).toFixed(1);
+
+}
+
+
+
+studentList.innerHTML += `
+
+
+<tr>
+
+
+<td>
+${student.rollNo}
+</td>
+
+
+<td>
+${student.name}
+</td>
+
+
+<td>
+${percentage}%
+</td>
+
+
+<td>
+
+<button 
+onclick="editStudent('${student.id}')">
+
+✏️
+
+</button>
+
+
+<button 
+onclick="deleteStudent('${student.id}')">
+
+🗑
+
+</button>
+
+
+</td>
+
+
+</tr>
+
+
+`;
+
+
+
+});
+
+})
+
+
+.catch((error)=>{
+
+
+console.log(error);
+
+
+});
+
+function editStudent(id){
+
+window.location.href =
+"edit-student.html?id="
++ id
++ "&classroom="
++ classroomId;
+
+}
+
+
+
+function deleteStudent(id){
+
+
+let confirmDelete =
+confirm("Delete this student?");
+
+
+if(!confirmDelete){
+return;
+}
+
+
+db.collection("classrooms")
+.doc(classroomId)
+.collection("students")
+.doc(id)
+.delete()
+
+.then(()=>{
+
+alert("Student Deleted");
+
+location.reload();
+
+});
+
+
+}
+</script>
+
+</body>
+
+</html>

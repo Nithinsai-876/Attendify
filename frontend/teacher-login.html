@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Teacher Login | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+<script>
+console.log("Auth check:", firebase.auth);
+</script>
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+</div>
+
+
+<div class="trust-badge">
+
+Teacher Portal
+
+</div>
+
+
+</header>
+
+
+
+
+<section class="login-page">
+
+
+<div class="login-box">
+
+
+<div class="login-top">
+
+
+<div class="big-login-icon">
+🎓
+</div>
+
+
+<h1>
+Teacher Login
+</h1>
+
+
+<p>
+Manage classrooms and attendance effortlessly
+</p>
+
+
+</div>
+
+
+
+
+
+<form>
+
+
+<label>
+Teacher ID
+</label>
+
+
+<input 
+type="email"
+id="email"
+placeholder="Enter your email">
+
+
+
+<label>
+Password
+</label>
+
+
+<input 
+type="password"
+id="password"
+placeholder="Enter your password">
+
+
+
+
+
+<button 
+type="button"
+class="primary-btn"
+onclick="teacherLogin()">
+
+Login →
+
+</button>
+
+
+</form>
+
+
+
+
+
+<div class="back-link">
+
+← Back to home
+
+</div>
+
+
+
+</div>
+
+
+</section>
+
+
+</main>
+
+
+
+
+
+<script>
+
+function teacherLogin(){
+
+
+let email = document.getElementById("email").value;
+
+let password = document.getElementById("password").value;
+
+
+
+auth.signInWithEmailAndPassword(email,password)
+
+
+.then((userCredential)=>{
+
+
+alert("Login Successful");
+
+
+window.location.href="teacher-dashboard.html";
+
+
+})
+
+
+.catch((error)=>{
+
+
+alert(error.message);
+
+
+});
+
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Attendance Details | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+<div class="trust-badge">
+
+📊 Attendance Details
+
+</div>
+
+
+</header>
+
+
+
+
+
+<section class="dashboard-page">
+
+
+
+<div class="dashboard-title">
+
+
+<h1 id="subjectName">
+Subject Attendance
+</h1>
+
+
+<p>
+Your complete attendance record.
+</p>
+
+
+</div>
+
+
+
+
+
+<div class="create-card history-card">
+
+
+<table class="attendance-table">
+
+
+<thead>
+
+<tr>
+
+<th>
+Date
+</th>
+
+<th>
+Period
+</th>
+
+<th>
+Status
+</th>
+
+
+</tr>
+
+
+</thead>
+
+
+
+<tbody id="attendanceList">
+
+
+</tbody>
+
+
+
+</table>
+
+
+
+</div>
+
+
+
+</section>
+
+
+
+</main>
+
+<script>
+
+console.log(window.location.href);
+
+let urlParams = new URLSearchParams(window.location.search);
+
+
+let classroomId = urlParams.get("classroomId");
+
+
+let subjectId = urlParams.get("subjectId");
+
+
+console.log("Classroom:", classroomId);
+
+console.log("Subject:", subjectId);
+
+let studentRollNo =
+localStorage.getItem("studentRollNo");
+
+
+
+
+// LOAD SUBJECT NAME
+
+
+db.collection("classrooms")
+
+.doc(classroomId)
+
+.collection("subjects")
+
+.doc(subjectId)
+
+.get()
+
+
+.then((doc)=>{
+
+
+if(doc.exists){
+
+
+let subject = doc.data();
+
+
+document.getElementById("subjectName").innerHTML =
+subject.subjectName + " Attendance";
+
+
+}
+
+
+});
+
+
+
+
+// LOAD ATTENDANCE
+
+db.collection("classrooms")
+.doc(classroomId)
+.collection("attendance")
+.where("subjectId", "==", subjectId)
+.get()
+
+.then((snapshot)=>{
+
+    let attendanceList =
+        document.getElementById("attendanceList");
+
+    attendanceList.innerHTML = "";
+
+    let attendanceRecords = [];
+
+
+    // Collect only this student's records
+    snapshot.forEach((doc)=>{
+
+        let data = doc.data();
+
+        if(!data.records){
+            return;
+        }
+
+        data.records.forEach((record)=>{
+
+            if(record.rollNo == studentRollNo){
+
+                attendanceRecords.push({
+
+    date: data.date || "Date not available",
+
+    period: data.period || "No Period",
+
+    status: record.status
+
+});
+
+            }
+
+        });
+
+    });
+
+
+    // Sort by date first, then period
+    attendanceRecords.sort((a, b)=>{
+
+        let dateA = new Date(a.date);
+        let dateB = new Date(b.date);
+
+        if(dateA - dateB !== 0){
+
+            return dateB - dateA;
+
+        }
+
+
+        let periodA = a.period || "";
+        let periodB = b.period || "";
+
+        let numberA =
+            parseInt(periodA.replace(/\D/g, "")) || 0;
+
+        let numberB =
+            parseInt(periodB.replace(/\D/g, "")) || 0;
+
+        return numberA - numberB;
+
+    });
+
+
+    
+    // Display sorted records
+
+    if(attendanceRecords.length == 0){
+
+attendanceList.innerHTML = `
+
+<tr>
+
+<td colspan="3">
+
+No attendance records found
+
+</td>
+
+</tr>
+
+`;
+
+return;
+
+}
+    attendanceRecords.forEach((record)=>{
+
+       let statusClass = "";
+
+if(record.status === "Present"){
+    statusClass = "status-present";
+}
+else{
+    statusClass = "status-absent";
+}
+
+attendanceList.innerHTML += `
+
+<tr>
+
+    <td>
+        ${record.date}
+    </td>
+
+    <td>
+        ${record.period}
+    </td>
+
+    <td>
+        <span class="${statusClass}">
+            ${record.status}
+        </span>
+    </td>
+
+</tr>
+
+`;
+    });
+
+})
+
+.catch((error)=>{
+
+    console.log("Firebase Error:", error);
+
+});
+
+
+</script>
+
+</body>
+
+</html>

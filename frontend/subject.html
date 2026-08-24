@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Subject | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<header class="navbar">
+
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+
+</div>
+
+
+<div class="trust-badge">
+📚 Subject
+</div>
+
+
+</header>
+
+
+
+
+
+<section class="dashboard-page">
+
+
+<div class="dashboard-title">
+
+
+<h1 id="subjectTitle">
+Loading...
+</h1>
+
+
+<p>
+Manage attendance for this subject.
+</p>
+
+
+</div>
+
+
+
+<div class="action-grid">
+
+
+
+<a href="#" class="action-card" id="attendanceLink">
+
+
+<div class="action-icon">
+✓
+</div>
+
+
+<div>
+
+<h3>
+Take Attendance
+</h3>
+
+
+<p>
+Mark today's attendance.
+</p>
+
+
+</div>
+
+
+</a>
+
+
+
+
+
+<a href="#" class="action-card" id="studentsLink">
+
+    
+
+
+<div class="action-icon">
+👨‍🎓
+</div>
+
+
+<div>
+
+<h3>
+View Students
+</h3>
+
+
+<p>
+See classroom students.
+</p>
+
+
+</div>
+
+
+</a>
+
+
+
+
+
+<a href="#" class="action-card" id="historyLink">
+
+
+<div class="action-icon">
+📊
+</div>
+
+
+<div>
+
+<h3>
+Attendance History
+</h3>
+
+
+<p>
+View previous attendance records.
+</p>
+
+
+</div>
+
+
+</a>
+
+
+
+</div>
+
+</section>
+
+
+
+</main>
+
+
+
+
+<script>
+
+
+let params = new URLSearchParams(window.location.search);
+
+
+let subjectId = params.get("id");
+
+let classroomId = params.get("classroom");
+
+document.getElementById("historyLink").href =
+"attendance-history.html?classroom="
++ classroomId
++ "&subjectId="
++ subjectId;
+
+document.getElementById("attendanceLink").href =
+"take-attendance.html?subjectId="
++ subjectId
++ "&classroom="
++ classroomId;
+
+document.getElementById("studentsLink").href =
+"view-students.html?classroom="
++ classroomId
++ "&subjectId="
++ subjectId;
+
+
+
+db.collection("classrooms")
+
+.doc(classroomId)
+
+.collection("subjects")
+
+.doc(subjectId)
+
+.get()
+
+.then((doc)=>{
+
+
+let data = doc.data();
+
+
+document.getElementById("subjectTitle").innerHTML =
+data.subjectName;
+
+
+});
+
+
+</script>
+
+
+
+</body>
+
+</html>

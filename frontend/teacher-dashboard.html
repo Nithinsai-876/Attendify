@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Teacher Dashboard | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<!-- NAVBAR -->
+
+<header class="navbar">
+
+
+<div class="brand">
+
+<div class="logo">
+A
+</div>
+
+
+<div>
+
+<div class="brand-name">
+Attendify
+</div>
+
+
+<div class="brand-subtitle">
+SMART ATTENDANCE SYSTEM
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+<div class="trust-badge">
+
+🎓 Teacher Dashboard
+
+</div>
+
+
+</header>
+
+
+
+
+
+
+<section class="dashboard-page">
+
+
+
+<!-- TITLE -->
+
+
+<div class="dashboard-title">
+
+
+<h1>
+Welcome, Teacher 👋
+</h1>
+
+
+<p>
+Manage your classrooms and attendance in one place.
+</p>
+
+
+</div>
+
+
+
+
+
+<!-- ACTION CARDS -->
+
+
+<div class="action-grid">
+
+
+<a href="create-classroom.html" class="action-card">
+
+
+<div class="action-icon">
++
+</div>
+
+
+
+<div>
+
+<h3>
+Create Classroom
+</h3>
+
+
+<p>
+Create new classrooms and manage students.
+</p>
+
+
+</div>
+
+
+
+</a>
+
+
+</div>
+
+
+
+
+
+
+
+
+<!-- CLASSROOM SECTION -->
+
+
+<div class="section-title">
+
+<h2>
+My Classrooms
+</h2>
+
+
+<span>
+View all
+</span>
+
+
+</div>
+
+
+
+
+
+<div class="class-grid" id="classroomList">
+
+</div>
+
+
+
+</section>
+
+
+
+
+
+</main>
+
+<script>
+
+firebase.auth().onAuthStateChanged((user)=>{
+
+
+if(!user){
+
+window.location.href="teacher-login.html";
+
+return;
+
+}
+
+
+
+let teacherId = user.uid;
+
+
+
+db.collection("classrooms")
+.where("teacherId","==",teacherId)
+.get()
+.then((snapshot)=>{
+
+
+let classroomList = document.getElementById("classroomList");
+
+
+if(snapshot.empty){
+
+
+classroomList.innerHTML = `
+
+<div class="empty-class">
+
+<div class="empty-icon">
++
+</div>
+
+<h3>
+No classrooms yet
+</h3>
+
+<p>
+Create your first classroom to start managing attendance.
+</p>
+
+</div>
+
+`;
+
+
+return;
+
+}
+
+
+
+snapshot.forEach((doc)=>{
+
+
+let data = doc.data();
+
+
+
+classroomList.innerHTML += `
+
+<div class="class-card classroom-item">
+
+
+<div class="class-info" onclick="openClassroom('${doc.id}')">
+
+
+<div class="class-icon">
+${data.section}
+</div>
+
+
+<div>
+
+<h3>
+${data.className}
+</h3>
+
+
+<p>
+${data.department} • ${data.year}
+</p>
+
+
+</div>
+
+
+</div>
+
+
+
+<div class="card-actions">
+
+
+<button onclick="event.stopPropagation(); editClassroom('${doc.id}')">
+✏️
+</button>
+
+
+<button onclick="event.stopPropagation(); deleteClassroom('${doc.id}')">
+🗑
+</button>
+
+
+</div>
+
+
+</div>
+
+`;
+
+});
+
+
+});
+
+});
+
+
+function openClassroom(id){
+
+    window.location.href =
+    "classroom.html?id=" + id;
+
+}
+
+function editClassroom(id){
+
+console.log("EDIT CLICKED:", id);
+
+alert("Edit clicked");
+
+window.location.href =
+"edit-classroom.html?id=" + id;
+
+}
+
+
+
+function deleteClassroom(id){
+
+
+let confirmDelete =
+confirm("Delete this classroom permanently?");
+
+
+if(!confirmDelete){
+return;
+}
+
+
+db.collection("classrooms")
+.doc(id)
+.delete()
+.then(()=>{
+
+alert("Classroom Deleted");
+
+location.reload();
+
+});
+
+
+}
+</script>
+</body>
+
+</html>

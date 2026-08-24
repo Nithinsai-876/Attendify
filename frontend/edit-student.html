@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Edit Student | Attendify</title>
+
+<link rel="stylesheet" href="style.css">
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+
+
+</head>
+
+
+<body>
+
+
+<div class="aurora-bg"></div>
+
+
+<main class="landing-page">
+
+
+<section class="create-page">
+
+
+<div class="create-card edit-form">
+
+
+<div class="create-header">
+
+
+<div class="big-login-icon">
+👨‍🎓
+</div>
+
+
+<h1>
+Edit Student
+</h1>
+
+
+<p>
+Update student details.
+</p>
+
+
+</div>
+
+
+
+<div class="form-group">
+
+
+<label>
+Roll Number
+</label>
+
+
+<input 
+id="rollNo"
+placeholder="Example: 101">
+
+
+</div>
+
+
+
+<div class="form-group">
+
+
+<label>
+Student Name
+</label>
+
+
+<input 
+id="name"
+placeholder="Example: Nithin">
+
+
+</div>
+
+
+
+
+<button 
+class="primary-btn"
+onclick="updateStudent()">
+
+Update Student →
+
+</button>
+
+
+</div>
+
+
+</section>
+
+
+</main>
+
+
+
+<script>
+
+
+let params =
+new URLSearchParams(window.location.search);
+
+
+
+let classroomId =
+params.get("classroom");
+
+
+let studentId =
+params.get("id");
+
+
+
+
+// Load student
+
+db.collection("classrooms")
+
+.doc(classroomId)
+
+.collection("students")
+
+.doc(studentId)
+
+.get()
+
+
+.then((doc)=>{
+
+
+let data = doc.data();
+
+
+document.getElementById("rollNo").value =
+data.rollNo;
+
+
+document.getElementById("name").value =
+data.name;
+
+
+});
+
+
+
+
+// Update student
+
+function updateStudent(){
+
+
+db.collection("classrooms")
+
+.doc(classroomId)
+
+.collection("students")
+
+.doc(studentId)
+
+.update({
+
+rollNo:
+document.getElementById("rollNo").value,
+
+
+name:
+document.getElementById("name").value
+
+
+})
+
+
+.then(()=>{
+
+
+alert("Student Updated Successfully");
+
+
+window.location.href =
+"view-students.html?classroom="
++ classroomId;
+
+
+});
+
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
