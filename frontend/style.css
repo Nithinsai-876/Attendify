@@ -3041,3 +3041,295 @@ transform:none;
 
 
 }
+
+
+/* =========================================
+   FINAL MOBILE RESPONSIVE FIX
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    /* PAGE */
+    .landing-page {
+        width: 100%;
+        min-height: 100vh;
+        padding: 15px;
+        overflow-x: hidden;
+    }
+
+    /* NAVBAR */
+    .navbar {
+        width: 100%;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .brand {
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .logo {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 12px;
+        font-size: 22px;
+    }
+
+    .brand-name {
+        font-size: 20px;
+    }
+
+    .brand-subtitle {
+        font-size: 7px;
+        letter-spacing: 1.2px;
+    }
+
+    .trust-badge {
+        padding: 8px 11px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+
+    /* GENERAL DASHBOARD */
+    .dashboard-page {
+        width: 100%;
+        padding-top: 35px;
+        overflow-x: hidden;
+    }
+
+    .dashboard-title {
+        width: 100%;
+        text-align: center;
+    }
+
+    .dashboard-title h1 {
+        font-size: 30px;
+        line-height: 1.15;
+        letter-spacing: -1px;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-title p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+
+    /* PROFILE / NORMAL CARDS */
+    .create-card,
+    .class-card,
+    .action-card,
+    .student-profile-card,
+    .student-subject-card {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+
+    /* ACTION CARDS */
+    .action-grid {
+        width: 100%;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .action-card {
+        padding: 20px;
+        gap: 15px;
+    }
+
+    .action-icon {
+        width: 55px;
+        height: 55px;
+        min-width: 55px;
+        font-size: 27px;
+    }
+
+    .action-card h3 {
+        font-size: 18px;
+    }
+
+    .action-card p {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+
+    /* CLASSROOM CARDS */
+    .class-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .class-grid .create-card {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+    }
+
+    .class-card {
+        padding: 18px;
+        gap: 14px;
+    }
+
+    .class-icon {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        font-size: 16px;
+    }
+
+    .class-card h3 {
+        font-size: 18px;
+    }
+
+    .class-card p {
+        font-size: 13px;
+    }
+
+
+    /* SUBJECT CARDS */
+    .student-subject-card {
+        padding: 20px;
+        margin-bottom: 15px;
+    }
+
+    .student-subject-card h3 {
+        font-size: 19px;
+        margin-bottom: 10px;
+    }
+
+    .student-subject-card p {
+        font-size: 14px;
+        margin-top: 7px;
+    }
+
+
+    /* LOGIN PAGE */
+    .login-page {
+        width: 100%;
+        padding: 25px 0;
+    }
+
+    .login-box {
+        width: 100%;
+        max-width: 100%;
+        padding: 25px 20px;
+        border-radius: 24px;
+        box-sizing: border-box;
+    }
+
+    .big-login-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 28px;
+    }
+
+    .login-top h1 {
+        font-size: 30px;
+        margin-top: 20px;
+    }
+
+    .login-top p {
+        font-size: 13px;
+    }
+
+    form input {
+        width: 100%;
+        height: 48px;
+        font-size: 14px;
+    }
+
+    .primary-btn {
+        width: 100%;
+        height: 50px;
+        font-size: 15px;
+    }
+
+
+    /* CREATE PAGE */
+    .create-page {
+        width: 100%;
+        padding: 30px 0;
+    }
+
+    .create-page > .create-card {
+        width: 100%;
+        max-width: 100%;
+        padding: 25px 18px;
+        box-sizing: border-box;
+        border-radius: 24px;
+    }
+
+    .create-header h1 {
+        font-size: 30px;
+        line-height: 1.2;
+    }
+
+    .create-header p {
+        font-size: 13px;
+    }
+
+
+    /* STUDENT TABLE */
+    .student-table-container {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .student-table-container table {
+        min-width: 650px;
+    }
+
+
+    /* ATTENDANCE OPTIONS */
+    .attendance-options {
+        width: 100%;
+        flex-direction: column;
+        gap: 12px;
+        margin: 20px auto;
+    }
+
+    .attendance-options div {
+        width: 100%;
+    }
+
+    .attendance-options input,
+    .attendance-options select {
+        width: 100%;
+        max-width: 100%;
+        height: 46px;
+        font-size: 14px;
+    }
+
+
+    /* ATTENDANCE HISTORY */
+    .history-card {
+        width: 100%;
+        max-width: 100%;
+        margin: 20px auto;
+        padding: 10px;
+        box-sizing: border-box;
+        overflow-x: auto;
+    }
+
+    .history-card .attendance-table {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+    }
+
+    .history-card .attendance-table th,
+    .history-card .attendance-table td {
+        padding: 9px 4px;
+        font-size: 12px;
+    }
+}
