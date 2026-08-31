@@ -224,9 +224,9 @@ snapshot.forEach((doc)=>{
 
 
 
-students.sort((a,b)=>{
+students.sort((a, b) => {
 
-    return a.rollNo.localeCompare(b.rollNo);
+    return parseInt(a.rollNo) - parseInt(b.rollNo);
 
 });
 
