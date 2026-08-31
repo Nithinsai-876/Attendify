@@ -4494,3 +4494,120 @@ th {
     }
 
 }
+
+/* ============================= */
+/* TAKE ATTENDANCE - MOBILE FIX */
+/* ============================= */
+
+@media (max-width: 600px) {
+
+    .dashboard-page {
+        padding-top: 35px;
+        width: 100%;
+    }
+
+    .dashboard-title {
+        width: 100%;
+        padding: 0 5px;
+    }
+
+    .dashboard-title h1 {
+        font-size: 30px;
+        line-height: 1.2;
+        letter-spacing: -1px;
+    }
+
+    .dashboard-title p {
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    /* Date + Period */
+
+    .attendance-options {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin: 20px 0;
+    }
+
+    .attendance-options label {
+        font-size: 14px;
+        font-weight: 700;
+        margin-top: 8px;
+    }
+
+    .attendance-options input,
+    .attendance-options select {
+        width: 100%;
+        max-width: none;
+        height: 48px;
+        font-size: 15px;
+    }
+
+    /* Attendance card */
+
+    .class-grid {
+        width: 100%;
+        display: block;
+    }
+
+    .class-grid .create-card {
+        width: 100%;
+        max-width: none;
+        margin: 15px 0;
+        padding: 15px 10px;
+        overflow-x: hidden;
+    }
+
+    .create-card h2 {
+        font-size: 21px;
+        margin-bottom: 15px;
+    }
+
+    /* Attendance table */
+
+    .attendance-table {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    .attendance-table th,
+    .attendance-table td {
+        padding: 10px 5px;
+        font-size: 13px;
+        word-break: break-word;
+    }
+
+    .attendance-table th:nth-child(1),
+    .attendance-table td:nth-child(1) {
+        width: 25%;
+    }
+
+    .attendance-table th:nth-child(2),
+    .attendance-table td:nth-child(2) {
+        width: 40%;
+    }
+
+    .attendance-table th:nth-child(3),
+    .attendance-table td:nth-child(3) {
+        width: 35%;
+    }
+
+    .attendance-table select {
+        width: 100%;
+        min-width: 0;
+        padding: 9px 4px;
+        font-size: 12px;
+    }
+
+    /* Save button */
+
+    .class-grid .primary-btn {
+        width: 100%;
+        margin-top: 20px;
+    }
+
+}
